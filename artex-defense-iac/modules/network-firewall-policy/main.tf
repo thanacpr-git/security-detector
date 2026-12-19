@@ -3,7 +3,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.80"
+      version = ">= 6.0"
     }
   }
 }
@@ -75,7 +75,7 @@ resource "aws_networkfirewall_firewall_policy" "this" {
       for_each = { for i, n in var.managed_rule_group_names : n => i }
       content {
         priority     = 10 + stateful_rule_group_reference.value
-        resource_arn = "arn:${data.aws_partition.me.partition}:network-firewall:${data.aws_region.me.name}:aws-managed:stateful-rulegroup/${stateful_rule_group_reference.key}"
+        resource_arn = "arn:${data.aws_partition.me.partition}:network-firewall:${data.aws_region.me.region}:aws-managed:stateful-rulegroup/${stateful_rule_group_reference.key}"
       }
     }
 

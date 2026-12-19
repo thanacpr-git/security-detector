@@ -3,7 +3,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.80"
+      version = ">= 6.0"
     }
   }
 }
@@ -100,7 +100,7 @@ locals {
       pattern   = "{ ($.eventName = \"ConsoleLogin\") && (($.userIdentity.type = \"Root\") || ($.additionalEventData.MFAUsed != \"Yes\")) }"
       threshold = 1
     }
-  }, length(var.honeytoken_user_names) == 0 ? {} : {
+    }, length(var.honeytoken_user_names) == 0 ? {} : {
     HoneytokenUsed = {
       pattern   = "{ ${join(" || ", [for u in var.honeytoken_user_names : "($.userIdentity.userName = \"${u}\")"])} }"
       threshold = 1
