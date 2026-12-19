@@ -1,0 +1,98 @@
+name: terraform-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff artex-defense-iac
+
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - artex-defense-iac/modules/guardduty
+          - artex-defense-iac/modules/org-guardrails
+          - artex-defense-iac/modules/ec2-baseline
+          - artex-defense-iac/modules/logging-org-trail
+          - artex-defense-iac/modules/logging-network
+          - artex-defense-iac/modules/edge-waf
+          - artex-defense-iac/modules/dns-firewall
+          - artex-defense-iac/modules/network-firewall-policy
+          - artex-defense-iac/modules/posture
+          - artex-defense-iac/modules/ai-guard
+          - artex-defense-iac/modules/detect-respond
+          - artex-defense-iac/modules/cloudwatch-detections
+          - artex-defense-iac/modules/auto-containment
+          - artex-defense-iac/modules/deception
+          - artex-defense-iac/stacks/org-management
+          - artex-defense-iac/stacks/security-admin
+          - artex-defense-iac/stacks/account-baseline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: init (no backend)
+        working-directory: ${{ matrix.dir }}
+        run: terraform init -backend=false -input=false
+      - name: validate
+        working-directory: ${{ matrix.dir }}
+        run: terraform validate -no-color
+
+  tflint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --chdir=artex-defense-iac --recursive --minimum-failure-severity=error
+
+  checkov:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: artex-defense-iac
+          framework: terraform
+          quiet: true
+          soft_fail: true   # report only for now; flip to false once findings are triaged
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y shellcheck
+          shellcheck -S error artex-defense-iac/deploy.sh artex-defense-iac/hunting/*.sh artex-defense-iac/validate/*.sh
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

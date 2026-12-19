@@ -3,7 +3,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.80"
+      version = ">= 6.0"
     }
   }
 }
@@ -112,10 +112,10 @@ resource "aws_cloudwatch_event_rule" "admin_policy_attach" {
 
 resource "aws_cloudwatch_event_target" "sns" {
   for_each = {
-    guardduty  = aws_cloudwatch_event_rule.guardduty.name
-    artex      = aws_cloudwatch_event_rule.artex_ioc.name
-    high_risk  = aws_cloudwatch_event_rule.high_risk_api.name
-    admin_pol  = aws_cloudwatch_event_rule.admin_policy_attach.name
+    guardduty = aws_cloudwatch_event_rule.guardduty.name
+    artex     = aws_cloudwatch_event_rule.artex_ioc.name
+    high_risk = aws_cloudwatch_event_rule.high_risk_api.name
+    admin_pol = aws_cloudwatch_event_rule.admin_policy_attach.name
   }
   rule = each.value
   arn  = aws_sns_topic.alerts.arn
