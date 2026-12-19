@@ -3,7 +3,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.80"
+      version = ">= 6.0"
     }
   }
 }
@@ -56,7 +56,7 @@ data "aws_organizations_organization" "org" {
 }
 
 locals {
-  trail_arn = "arn:${data.aws_partition.me.partition}:cloudtrail:${data.aws_region.me.name}:${data.aws_caller_identity.me.account_id}:trail/${var.name}"
+  trail_arn = "arn:${data.aws_partition.me.partition}:cloudtrail:${data.aws_region.me.region}:${data.aws_caller_identity.me.account_id}:trail/${var.name}"
   write_paths = concat(
     ["${aws_s3_bucket.trail.arn}/AWSLogs/${data.aws_caller_identity.me.account_id}/*"],
     var.is_organization_trail ? ["${aws_s3_bucket.trail.arn}/AWSLogs/${data.aws_organizations_organization.org[0].id}/*"] : []

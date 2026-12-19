@@ -3,7 +3,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.80"
+      version = ">= 6.0"
     }
   }
 }
@@ -74,7 +74,7 @@ resource "aws_s3_bucket_policy" "bedrock_logs" {
       Resource  = "${aws_s3_bucket.bedrock_logs[0].arn}/AWSLogs/${data.aws_caller_identity.me.account_id}/BedrockModelInvocationLogs/*"
       Condition = {
         StringEquals = { "aws:SourceAccount" = data.aws_caller_identity.me.account_id }
-        ArnLike      = { "aws:SourceArn" = "arn:${data.aws_partition.me.partition}:bedrock:${data.aws_region.me.name}:${data.aws_caller_identity.me.account_id}:*" }
+        ArnLike      = { "aws:SourceArn" = "arn:${data.aws_partition.me.partition}:bedrock:${data.aws_region.me.region}:${data.aws_caller_identity.me.account_id}:*" }
       }
     }]
   })

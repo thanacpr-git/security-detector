@@ -3,7 +3,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.80"
+      version = ">= 6.0"
     }
   }
 }
@@ -49,7 +49,7 @@ resource "aws_securityhub_account" "this" {
 
 resource "aws_securityhub_standards_subscription" "fsbp" {
   count         = var.enable_security_hub ? 1 : 0
-  standards_arn = "arn:${data.aws_partition.me.partition}:securityhub:${data.aws_region.me.name}::standards/aws-foundational-security-best-practices/v/1.0.0"
+  standards_arn = "arn:${data.aws_partition.me.partition}:securityhub:${data.aws_region.me.region}::standards/aws-foundational-security-best-practices/v/1.0.0"
   depends_on    = [aws_securityhub_account.this]
 }
 
