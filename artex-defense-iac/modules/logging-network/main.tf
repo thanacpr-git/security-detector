@@ -26,11 +26,11 @@ variable "tags" {
 }
 
 resource "aws_flow_log" "vpc" {
-  for_each             = toset(var.vpc_ids)
-  vpc_id               = each.value
-  traffic_type         = "ALL"
-  log_destination_type = "s3"
-  log_destination      = "${var.log_bucket_arn}/vpc-flow-logs/"
+  for_each                 = toset(var.vpc_ids)
+  vpc_id                   = each.value
+  traffic_type             = "ALL"
+  log_destination_type     = "s3"
+  log_destination          = "${var.log_bucket_arn}/vpc-flow-logs/"
   max_aggregation_interval = 60
   destination_options {
     file_format                = "parquet"

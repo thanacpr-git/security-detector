@@ -72,10 +72,10 @@ locals {
       doc = {
         Version = "2012-10-17"
         Statement = [{
-          Sid      = "DenyLongLivedCredsAndBackdoors"
-          Effect   = "Deny"
-          Action   = ["iam:CreateUser", "iam:CreateAccessKey", "iam:CreateLoginProfile", "iam:UpdateLoginProfile", "rolesanywhere:CreateTrustAnchor"]
-          Resource = "*"
+          Sid       = "DenyLongLivedCredsAndBackdoors"
+          Effect    = "Deny"
+          Action    = ["iam:CreateUser", "iam:CreateAccessKey", "iam:CreateLoginProfile", "iam:UpdateLoginProfile", "rolesanywhere:CreateTrustAnchor"]
+          Resource  = "*"
           Condition = local.exempt
         }]
       }
