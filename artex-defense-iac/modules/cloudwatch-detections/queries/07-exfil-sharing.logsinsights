@@ -1,0 +1,8 @@
+fields @timestamp, recipientAccountId, eventName, userIdentity.arn, sourceIPAddress, @message
+| filter eventName in ["ModifySnapshotAttribute", "ModifyImageAttribute", "ModifyDBSnapshotAttribute",
+    "ModifyDBClusterSnapshotAttribute", "PutBucketPolicy", "PutBucketAcl", "CreateSnapshot", "CopySnapshot",
+    "RestoreDBInstanceFromDBSnapshot", "ModifyDBInstance"]
+| filter isempty(errorCode)
+| filter @message like /createVolumePermission|launchPermission|"restore"|"Principal"|masterUserPassword|publiclyAccessible/
+| sort @timestamp desc
+| limit 500

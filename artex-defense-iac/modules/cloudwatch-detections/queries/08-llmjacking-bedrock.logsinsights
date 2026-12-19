@@ -1,0 +1,4 @@
+filter eventSource = "bedrock.amazonaws.com" or eventName = "CreateServiceSpecificCredential"
+| stats count(*) as calls, count_distinct(eventName) as apis, earliest(@timestamp) as first_seen
+    by userIdentity.arn, sourceIPAddress, awsRegion
+| sort first_seen desc

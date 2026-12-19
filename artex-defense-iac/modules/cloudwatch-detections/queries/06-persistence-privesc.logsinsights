@@ -1,0 +1,7 @@
+fields @timestamp, recipientAccountId, eventName, userIdentity.arn, sourceIPAddress, requestParameters.userName, requestParameters.roleName, requestParameters.policyArn, userAgent
+| filter eventName in ["CreateUser", "CreateAccessKey", "CreateLoginProfile", "UpdateLoginProfile",
+    "UpdateAssumeRolePolicy", "CreateRole", "AttachUserPolicy", "AttachRolePolicy", "PutUserPolicy", "PutRolePolicy",
+    "CreateTrustAnchor", "CreateServiceSpecificCredential", "SendSSHPublicKey", "ImportKeyPair", "CreateKeyPair"]
+| filter isempty(errorCode)
+| sort @timestamp desc
+| limit 500

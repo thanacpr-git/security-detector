@@ -1,0 +1,7 @@
+# stack,account_id,region,tfvars
+org-management,111111111111,ap-southeast-1,org.tfvars
+security-admin,222222222222,ap-southeast-1,security.tfvars
+security-admin,222222222222,us-east-1,security.tfvars
+account-baseline,333333333333,ap-southeast-1,prod-primary.tfvars
+account-baseline,333333333333,us-east-1,prod.tfvars
+account-baseline,444444444444,ap-southeast-1,nonprod-primary.tfvars

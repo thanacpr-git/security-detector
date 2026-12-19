@@ -1,0 +1,5 @@
+filter errorCode like /AccessDenied|UnauthorizedOperation/
+| stats count(*) as denied, count_distinct(eventSource) as services, count_distinct(eventName) as apis
+    by userIdentity.arn, sourceIPAddress, bin(10m) as window
+| filter denied > 30 and services > 3
+| sort denied desc

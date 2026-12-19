@@ -1,0 +1,4 @@
+fields @timestamp, recipientAccountId, awsRegion, eventSource, eventName, userIdentity.arn, sourceIPAddress, userAgent
+| filter userAgent like /(?i)(^|[ \/(])art(e)?x/
+| sort @timestamp desc
+| limit 500

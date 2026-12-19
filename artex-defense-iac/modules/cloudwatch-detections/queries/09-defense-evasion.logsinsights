@@ -1,0 +1,6 @@
+fields @timestamp, recipientAccountId, awsRegion, eventSource, eventName, userIdentity.arn, sourceIPAddress, userAgent
+| filter eventName in ["StopLogging", "DeleteTrail", "UpdateTrail", "PutEventSelectors", "DeleteFlowLogs",
+    "DeleteResolverQueryLogConfig", "DisassociateResolverQueryLogConfig", "DeleteDetector", "UpdateDetector",
+    "DisableSecurityHub", "DeleteModelInvocationLoggingConfiguration", "LeaveOrganization", "DeleteLogGroup"]
+| sort @timestamp desc
+| limit 500

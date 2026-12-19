@@ -1,0 +1,5 @@
+fields @timestamp, recipientAccountId, eventName, userIdentity.arn, requestParameters.roleArn, requestParameters.roleSessionName, sourceIPAddress, userAgent
+| filter userIdentity.arn like /(?i):assumed-role\/[^\/]+\/art(e)?x/
+     or (eventName = "AssumeRole" and requestParameters.roleSessionName like /(?i)^art(e)?x/)
+| sort @timestamp desc
+| limit 500

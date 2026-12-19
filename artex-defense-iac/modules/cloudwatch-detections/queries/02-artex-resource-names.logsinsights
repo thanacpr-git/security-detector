@@ -1,0 +1,5 @@
+fields @timestamp, recipientAccountId, awsRegion, eventSource, eventName, userIdentity.arn, sourceIPAddress, userAgent, @message
+| filter @message like /"readOnly":false/
+| filter @message like /(?i)"requestParameters":\{.*":"\/?art(e)?x/
+| sort @timestamp desc
+| limit 500

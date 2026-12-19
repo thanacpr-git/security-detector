@@ -1,0 +1,10 @@
+.terraform/
+.terraform-cache/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.terraform.lock.hcl
+**/.build/
+.versions/
+.DS_Store

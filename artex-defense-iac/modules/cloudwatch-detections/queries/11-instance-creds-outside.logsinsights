@@ -1,0 +1,6 @@
+# EC2 role credentials (session ARN ends with i-xxxx) used from a public IP that isn't an AWS service
+filter userIdentity.type = "AssumedRole" and userIdentity.arn like /\/i-[0-9a-f]+$/
+| filter ispresent(sourceIPAddress) and sourceIPAddress not like /amazonaws\.com$/
+| filter sourceIPAddress not like /^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.)/
+| stats count(*) as calls, count_distinct(eventName) as apis by userIdentity.arn, sourceIPAddress, vpcEndpointId
+| sort calls desc
