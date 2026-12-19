@@ -33,7 +33,10 @@ Guides a TAM through rolling out the ARTEX defense kit (`{{kit_path}}`) for one 
 
 The order matters because the first phases only observe (no blast radius), and the later ones block traffic or API calls. Skipping ahead is how pipelines break.
 
-Kit root: `{{kit_path}}`. If it is on a connected device, use the device's file-tool path form when reading or writing it, and the bare path in on-device code. Phase details, commands and gates: `references/phases.md` in this skill folder.
+Kit root: `{{kit_path}}`. If it is on a connected device, use the device's file-tool path form when reading or writing it, and the bare path in on-device code. Phase details, commands and gates: `references/phases.md`. Quick wins in order (high impact, low break risk): `references/recommended-order.md`. What can break and what costs money: `references/risk-and-cost.md` (both in this skill folder).
+
+> **⚠ Warning — read before Prevent / Perimeter / blocking modes.** These switches can **break deployments or live traffic**: `aof-require-imdsv2`, `aof-deny-iam-user-keys`, `aof-protect-security-logging`, `bedrock_mode = deny_all`, `enable_instance_credential_perimeter`, `vpc_block_public_access_mode`, `imds_hop_limit = 1`, S3 account Block Public Access, WAF/DNS Firewall in BLOCK, Network Firewall deny-by-default, and `containment_dry_run = false`.
+> These add the **most recurring cost** (× accounts × Regions): GuardDuty protection plans + Runtime Monitoring, org trail S3 data events and a second management-event copy, CloudWatch Logs ingestion, VPC Flow Logs (ALL, 60 s), WAF Bot Control targeted, Network Firewall endpoints, interface VPC endpoints for the perimeter, Security Hub (+ AWS Config) and Inspector.
 
 ## Workflow
 
@@ -45,15 +48,17 @@ Kit root: `{{kit_path}}`. If it is on a connected device, use the device's file-
 - **Validate**: `{{kit_path}}/customers/{{customer_name}}/` contains `targets.csv`, `backend.hcl` and tfvars
 - **On failure**: If the folder is missing, copy `{{kit_path}}/customers/example-customer` to `{{kit_path}}/customers/{{customer_name}}` with `run_python_on_device_with_write`, then ask the user for account IDs (management, security admin, workload accounts), the state bucket and the alert email. Create `ROLLOUT-STATUS.md` from the template in `references/phases.md`.
 
-If `{{phase}}` is `status`, show the tracker as a table and recommend the first phase whose gate isn't checked. If the user asks for a phase whose previous gate isn't met, say which gate is open and ask before continuing — they may have a good reason (e.g. Prevent already done by Control Tower).
+If `{{phase}}` is `status`, show the tracker as a table and recommend the first phase whose gate isn't checked. For a new customer, or when the customer wants protection fast without outage risk, lead with **Tier 1** of `references/recommended-order.md` as the first sprint (then Tier 2), and keep Tier 3 items behind sandbox tests and sign-off. If the user asks for a phase whose previous gate isn't met, say which gate is open and ask before continuing — they may have a good reason (e.g. Prevent already done by Control Tower).
 
-### Step 2: Prepare the phase configuration
+### Step 2: Warn, then prepare the phase configuration
 - **Mode**: `agentic`
 - **Tool**: `run_python_on_device_with_write`
-- **Input**: The phase section of `references/phases.md`, the customer tfvars, `{{regions}}`
+- **Input**: The phase section of `references/phases.md` (incl. its ⚠ Warnings block), `references/risk-and-cost.md`, the customer tfvars, `{{regions}}`
 - **Output**: Updated tfvars / targets.csv with only that phase's switches changed
 - **Validate**: Re-read the changed files and show a short diff to the user
 - **On failure**: Restore the previous file content and report what failed
+
+Before changing anything, show the phase's **⚠ Warnings** block and the matching rows of the risk-and-cost matrix as a short table (switch · ⛔ break risk · 💲 cost driver · rollback). For any ⛔ or 💲 High item, run the pre-checks from `risk-and-cost.md`, ask for the volume that drives the cost (events, GB, requests, AZs) and get an explicit yes from the user on a decision card. Don't quote prices from memory — point to the AWS Pricing Calculator. The point is that the customer hears about outages and bills from the TAM before they see them.
 
 Change only the variables the phase lists. Make sure every Region in `{{regions}}` plus us-east-1 has a row in `targets.csv`, because IAM and STS events only reach EventBridge in us-east-1.
 
@@ -95,6 +100,7 @@ Then open the tracker with `open_in_session_tab` (copy it to the workspace first
 ## Lessons Learned
 
 ### Do
+- Start with the Tier 1 quick wins: GuardDuty everywhere, IoC alerts, hunt, remove unused keys, IMDSv2 default for new instances (hop 2), block public snapshot/AMI sharing, Bedrock logging and API-key SCP. They close most of what ARTEX used with almost no break risk.
 - Keep WAF `waf_count_only = true` and DNS Firewall `ALERT` for 1–2 weeks before blocking; check WAF logs for false positives on login and API paths first.
 - Attach SCPs to a sandbox OU first and confirm the pipeline and break-glass roles are in `scp_exempt_principal_arns`.
 - Run `validate/artex-selftest.sh` in a non-prod account after Detect, and tell the SOC beforehand so it isn't treated as a real incident.
@@ -102,6 +108,8 @@ Then open the tracker with `open_in_session_tab` (copy it to the workspace first
 - Use an encrypted remote state backend before enabling `deception`, because the honeytoken secret ends up in state.
 
 ### Don't
+- Don't flip a ⛔ switch or a 💲 High feature without showing the warning table and getting a yes — these are the changes that cause outages and surprise bills.
+- Don't enable a second org trail when Control Tower already has one: it doubles management-event charges.
 - Don't enable `enable_instance_credential_perimeter` or VPC Block Public Access before VPC endpoints and approved public entry points (exclusions) exist — they cut off legitimate traffic.
 - Don't treat "no ARTEX names found" as proof the account is clean; operators can rename. Behavior findings (GuardDuty, discovery bursts) still matter.
 - Don't run `apply` with `-auto-approve` on a customer's production account without a reviewed plan.
@@ -114,6 +122,7 @@ Then open the tracker with `open_in_session_tab` (copy it to the workspace first
 - CloudWatch alarms never fire for IAM events → the baseline isn't deployed in us-east-1.
 
 ### When to Ask the User
+- Before any ⛔ (break risk) or 💲 High (cost) switch from `references/risk-and-cost.md`, with the pre-check results and rollback line.
 - Account IDs, OUs to target, the state bucket and alert emails.
 - Before moving from COUNT/ALERT to BLOCK, from dry-run to live containment, and before attaching SCPs beyond the test OU.
 - Whenever a plan shows `destroy` or `replace` of an existing resource.
